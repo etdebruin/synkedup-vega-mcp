@@ -25,6 +25,32 @@ var ToolHandlers = map[string]ToolHandler{
 	"get_item":             handleGetItem,
 	"list_users":           handleListUsers,
 	"list_active_users":    handleListActiveUsers,
+	// Vendors (read)
+	"list_vendors":        handleListVendors,
+	"list_active_vendors": handleListActiveVendors,
+	"get_vendor":          handleGetVendor,
+	// Properties (read)
+	"list_properties":   handleListProperties,
+	"get_property":       handleGetProperty,
+	"get_property_tags": handleGetPropertyTags,
+	// Invoices & Billing (read)
+	"list_customer_invoices": handleListCustomerInvoices,
+	"list_billing_projects":  handleListBillingProjects,
+	// Budgets (read)
+	"list_budgets":      handleListBudgets,
+	"get_budgets_by_year": handleGetBudgetsByYear,
+	"list_budget_years": handleListBudgetYears,
+	// Cost Codes & Divisions (read)
+	"list_cost_codes":      handleListCostCodes,
+	"list_divisions":       handleListDivisions,
+	"list_division_groups": handleListDivisionGroups,
+	// User Filters (read)
+	"list_crew":         handleListCrew,
+	"list_foremen":      handleListForemen,
+	"list_sales_people": handleListSalesPeople,
+	"list_schedulers":   handleListSchedulers,
+	// Sales Leads (read)
+	"list_sales_leads": handleListSalesLeads,
 	// Write tools
 	"create_update_customer":       handleCreateUpdateCustomer,
 	"delete_customer":              handleDeleteCustomer,
@@ -35,6 +61,18 @@ var ToolHandlers = map[string]ToolHandler{
 	"delete_calendar_event":        handleDeleteCalendarEvent,
 	"create_update_item":           handleCreateUpdateItem,
 	"delete_item":                  handleDeleteItem,
+	// Estimates (write)
+	"create_estimate":  handleCreateEstimate,
+	"delete_estimate":  handleDeleteEstimate,
+	"restore_estimate": handleRestoreEstimate,
+	// Vendors (write)
+	"create_update_vendor": handleCreateUpdateVendor,
+	"delete_vendor":        handleDeleteVendor,
+	// Properties (write)
+	"create_update_property": handleCreateUpdateProperty,
+	"delete_property":        handleDeleteProperty,
+	// Consultations (write)
+	"create_update_consultation": handleCreateUpdateConsultation,
 }
 
 func handleListCustomers(client *APIClient, args map[string]any) (string, error) {
@@ -206,6 +244,232 @@ func handleListUsers(client *APIClient, args map[string]any) (string, error) {
 
 func handleListActiveUsers(client *APIClient, args map[string]any) (string, error) {
 	body, err := client.Get("/api/users/active", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+// --- Vendors (read) ---
+
+func handleListVendors(client *APIClient, args map[string]any) (string, error) {
+	params := url.Values{}
+	if v, ok := stringArg(args, "search"); ok {
+		params.Set("search", v)
+	}
+	if v, ok := intArg(args, "page"); ok {
+		params.Set("page", strconv.Itoa(v))
+	}
+	if v, ok := intArg(args, "limit"); ok {
+		params.Set("limit", strconv.Itoa(v))
+	}
+	body, err := client.Get("/api/vendors", params)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleListActiveVendors(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/vendors/active", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleGetVendor(client *APIClient, args map[string]any) (string, error) {
+	id, ok := intArg(args, "id")
+	if !ok {
+		return "", fmt.Errorf("missing required parameter: id")
+	}
+	body, err := client.Get(fmt.Sprintf("/api/vendors/%d", id), nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+// --- Properties (read) ---
+
+func handleListProperties(client *APIClient, args map[string]any) (string, error) {
+	customerId, ok := intArg(args, "customerId")
+	if !ok {
+		return "", fmt.Errorf("missing required parameter: customerId")
+	}
+	params := url.Values{}
+	if v, ok := boolArg(args, "excludeInactive"); ok {
+		params.Set("excludeInactive", strconv.FormatBool(v))
+	}
+	body, err := client.Get(fmt.Sprintf("/api/customers/%d/properties", customerId), params)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleGetProperty(client *APIClient, args map[string]any) (string, error) {
+	customerId, ok := intArg(args, "customerId")
+	if !ok {
+		return "", fmt.Errorf("missing required parameter: customerId")
+	}
+	id, ok := intArg(args, "id")
+	if !ok {
+		return "", fmt.Errorf("missing required parameter: id")
+	}
+	body, err := client.Get(fmt.Sprintf("/api/customers/%d/properties/%d", customerId, id), nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleGetPropertyTags(client *APIClient, args map[string]any) (string, error) {
+	params := url.Values{}
+	if v, ok := stringArg(args, "search"); ok {
+		params.Set("search", v)
+	}
+	body, err := client.Get("/api/properties/tags", params)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+// --- Invoices & Billing (read) ---
+
+func handleListCustomerInvoices(client *APIClient, args map[string]any) (string, error) {
+	customerId, ok := intArg(args, "customerId")
+	if !ok {
+		return "", fmt.Errorf("missing required parameter: customerId")
+	}
+	body, err := client.Get(fmt.Sprintf("/api/invoices/customer/%d", customerId), nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleListBillingProjects(client *APIClient, args map[string]any) (string, error) {
+	params := url.Values{}
+	if v, ok := stringArg(args, "startDate"); ok {
+		params.Set("startDate", v)
+	}
+	if v, ok := stringArg(args, "endDate"); ok {
+		params.Set("endDate", v)
+	}
+	body, err := client.Get("/api/billing/projects", params)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+// --- Budgets (read) ---
+
+func handleListBudgets(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/budgets", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleGetBudgetsByYear(client *APIClient, args map[string]any) (string, error) {
+	year, ok := intArg(args, "year")
+	if !ok {
+		return "", fmt.Errorf("missing required parameter: year")
+	}
+	body, err := client.Get(fmt.Sprintf("/api/budgets/%d", year), nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleListBudgetYears(client *APIClient, args map[string]any) (string, error) {
+	params := url.Values{}
+	if v, ok := boolArg(args, "includeNext"); ok {
+		params.Set("includeNext", strconv.FormatBool(v))
+	}
+	if v, ok := boolArg(args, "includeMissing"); ok {
+		params.Set("includeMissing", strconv.FormatBool(v))
+	}
+	body, err := client.Get("/api/budgets/years", params)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+// --- Cost Codes & Divisions (read) ---
+
+func handleListCostCodes(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/costcodes", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleListDivisions(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/divisions", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleListDivisionGroups(client *APIClient, args map[string]any) (string, error) {
+	params := url.Values{}
+	if v, ok := boolArg(args, "onlySchedulable"); ok {
+		params.Set("onlySchedulable", strconv.FormatBool(v))
+	}
+	body, err := client.Get("/api/divisions/groups", params)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+// --- User Filters (read) ---
+
+func handleListCrew(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/users/crew", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleListForemen(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/users/foremen", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleListSalesPeople(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/users/sales", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleListSchedulers(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/users/schedulers", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+// --- Sales Leads (read) ---
+
+func handleListSalesLeads(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/salesleads", nil)
 	if err != nil {
 		return "", err
 	}
@@ -600,4 +864,257 @@ func handleDeleteItem(client *APIClient, args map[string]any) (string, error) {
 		return "", err
 	}
 	return fmt.Sprintf("Item %d deleted", id), nil
+}
+
+// --- Estimates (write) ---
+
+func handleCreateEstimate(client *APIClient, args map[string]any) (string, error) {
+	customerId, ok := intArg(args, "customerId")
+	if !ok {
+		return "", fmt.Errorf("customerId is required")
+	}
+
+	body := map[string]any{
+		"customerId": customerId,
+	}
+
+	if v, ok := intArg(args, "propertyId"); ok {
+		body["propertyId"] = v
+	}
+	if v, ok := stringArg(args, "company"); ok {
+		body["company"] = v
+	}
+	if v, ok := stringArg(args, "firstName"); ok {
+		body["firstName"] = v
+	}
+	if v, ok := stringArg(args, "lastName"); ok {
+		body["lastName"] = v
+	}
+	if v, ok := stringArg(args, "address1"); ok {
+		body["address1"] = v
+	}
+	if v, ok := stringArg(args, "city"); ok {
+		body["city"] = v
+	}
+	if v, ok := stringArg(args, "state"); ok {
+		body["state"] = v
+	}
+	if v, ok := stringArg(args, "zip"); ok {
+		body["zip"] = v
+	}
+	if v, ok := stringArg(args, "nickname"); ok {
+		body["nickname"] = v
+	}
+	if v, ok := stringArg(args, "phoneNumber"); ok {
+		body["phoneNumber"] = v
+	}
+	if v, ok := stringArg(args, "email"); ok {
+		body["email"] = v
+	}
+
+	resp, err := client.Post("/api/estimates/create", body)
+	if err != nil {
+		return "", err
+	}
+	return string(resp), nil
+}
+
+func handleDeleteEstimate(client *APIClient, args map[string]any) (string, error) {
+	id, ok := intArg(args, "id")
+	if !ok {
+		return "", fmt.Errorf("id is required")
+	}
+	_, err := client.Delete(fmt.Sprintf("/api/estimates/%d", id))
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("Estimate %d deleted", id), nil
+}
+
+func handleRestoreEstimate(client *APIClient, args map[string]any) (string, error) {
+	id, ok := intArg(args, "id")
+	if !ok {
+		return "", fmt.Errorf("id is required")
+	}
+	resp, err := client.Post(fmt.Sprintf("/api/estimates/restore/%d", id), map[string]any{})
+	if err != nil {
+		return "", err
+	}
+	if len(resp) == 0 {
+		return fmt.Sprintf("Estimate %d restored", id), nil
+	}
+	return string(resp), nil
+}
+
+// --- Vendors (write) ---
+
+func handleCreateUpdateVendor(client *APIClient, args map[string]any) (string, error) {
+	name, ok := stringArg(args, "name")
+	if !ok || name == "" {
+		return "", fmt.Errorf("name is required")
+	}
+
+	body := map[string]any{
+		"name": name,
+	}
+
+	if v, ok := intArg(args, "id"); ok {
+		body["id"] = v
+	}
+	if v, ok := stringArg(args, "contactName"); ok {
+		body["contactName"] = v
+	}
+	if v, ok := stringArg(args, "phone"); ok {
+		body["phone"] = v
+	}
+	if v, ok := stringArg(args, "email"); ok {
+		body["email"] = v
+	}
+	if v, ok := stringArg(args, "address1"); ok {
+		body["address1"] = v
+	}
+	if v, ok := stringArg(args, "address2"); ok {
+		body["address2"] = v
+	}
+	if v, ok := stringArg(args, "city"); ok {
+		body["city"] = v
+	}
+	if v, ok := stringArg(args, "state"); ok {
+		body["state"] = v
+	}
+	if v, ok := stringArg(args, "zip"); ok {
+		body["zip"] = v
+	}
+	if v, ok := stringArg(args, "website"); ok {
+		body["website"] = v
+	}
+	if v, ok := stringArg(args, "notes"); ok {
+		body["notes"] = v
+	}
+	if v, ok := boolArg(args, "isActive"); ok {
+		body["isActive"] = v
+	}
+
+	resp, err := client.Post("/api/vendors", body)
+	if err != nil {
+		return "", err
+	}
+	return string(resp), nil
+}
+
+func handleDeleteVendor(client *APIClient, args map[string]any) (string, error) {
+	id, ok := intArg(args, "id")
+	if !ok {
+		return "", fmt.Errorf("id is required")
+	}
+	_, err := client.Delete(fmt.Sprintf("/api/vendors/%d", id))
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("Vendor %d deleted", id), nil
+}
+
+// --- Properties (write) ---
+
+func handleCreateUpdateProperty(client *APIClient, args map[string]any) (string, error) {
+	customerId, ok := intArg(args, "customerId")
+	if !ok {
+		return "", fmt.Errorf("customerId is required")
+	}
+
+	body := map[string]any{}
+
+	if v, ok := intArg(args, "id"); ok {
+		body["id"] = v
+	}
+	if v, ok := stringArg(args, "name"); ok {
+		body["name"] = v
+	}
+	if v, ok := stringArg(args, "address1"); ok {
+		body["address1"] = v
+	}
+	if v, ok := stringArg(args, "address2"); ok {
+		body["address2"] = v
+	}
+	if v, ok := stringArg(args, "city"); ok {
+		body["city"] = v
+	}
+	if v, ok := stringArg(args, "state"); ok {
+		body["state"] = v
+	}
+	if v, ok := stringArg(args, "zip"); ok {
+		body["zip"] = v
+	}
+	if v, ok := stringArg(args, "tags"); ok {
+		body["tags"] = v
+	}
+	if v, ok := stringArg(args, "notes"); ok {
+		body["notes"] = v
+	}
+	if v, ok := boolArg(args, "isActive"); ok {
+		body["isActive"] = v
+	}
+
+	resp, err := client.Post(fmt.Sprintf("/api/customers/%d/properties", customerId), body)
+	if err != nil {
+		return "", err
+	}
+	return string(resp), nil
+}
+
+func handleDeleteProperty(client *APIClient, args map[string]any) (string, error) {
+	customerId, ok := intArg(args, "customerId")
+	if !ok {
+		return "", fmt.Errorf("customerId is required")
+	}
+	id, ok := intArg(args, "id")
+	if !ok {
+		return "", fmt.Errorf("id is required")
+	}
+	_, err := client.Delete(fmt.Sprintf("/api/customers/%d/properties/%d", customerId, id))
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("Property %d deleted", id), nil
+}
+
+// --- Consultations (write) ---
+
+func handleCreateUpdateConsultation(client *APIClient, args map[string]any) (string, error) {
+	customerId, ok := intArg(args, "customerId")
+	if !ok {
+		return "", fmt.Errorf("customerId is required")
+	}
+
+	body := map[string]any{
+		"customerId": customerId,
+	}
+
+	if v, ok := intArg(args, "id"); ok {
+		body["id"] = v
+	}
+	if v, ok := intArg(args, "propertyId"); ok {
+		body["propertyId"] = v
+	}
+	if v, ok := stringArg(args, "assignedToEmail"); ok {
+		body["assignedToEmail"] = v
+	}
+	if v, ok := stringArg(args, "date"); ok {
+		body["date"] = v
+	}
+	if v, ok := stringArg(args, "time"); ok {
+		body["time"] = v
+	}
+	if v, ok := stringArg(args, "notes"); ok {
+		body["notes"] = v
+	}
+	if v, ok := stringArg(args, "status"); ok {
+		body["status"] = v
+	}
+
+	resp, err := client.Post("/api/consultations/addEditConsultation", body)
+	if err != nil {
+		return "", err
+	}
+	return string(resp), nil
 }

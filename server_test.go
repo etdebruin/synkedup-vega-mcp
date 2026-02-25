@@ -58,8 +58,8 @@ func TestHandleToolsList(t *testing.T) {
 		t.Fatalf("failed to parse result: %v", err)
 	}
 
-	if len(result.Tools) != 21 {
-		t.Errorf("expected 21 tools, got %d", len(result.Tools))
+	if len(result.Tools) != 48 {
+		t.Errorf("expected 48 tools, got %d", len(result.Tools))
 	}
 
 	// Check first tool

@@ -207,6 +207,258 @@ func AllTools() []MCPTool {
 			},
 		},
 
+		// --- Vendors (read) ---
+
+		{
+			Name:        "list_vendors",
+			Description: "List all vendors with optional search and pagination.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"search": map[string]any{
+						"type":        "string",
+						"description": "Search text to filter vendors",
+					},
+					"page": map[string]any{
+						"type":        "integer",
+						"description": "Page number (default: 1)",
+					},
+					"limit": map[string]any{
+						"type":        "integer",
+						"description": "Results per page (default: 25, max: 1000)",
+					},
+				},
+			},
+		},
+		{
+			Name:        "list_active_vendors",
+			Description: "List only active vendors.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_vendor",
+			Description: "Get detailed vendor information by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Vendor ID",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Properties (read) ---
+
+		{
+			Name:        "list_properties",
+			Description: "List properties for a customer. Returns property summaries including address and tags.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+					"excludeInactive": map[string]any{
+						"type":        "boolean",
+						"description": "Exclude inactive properties (default: false)",
+					},
+				},
+				"required": []any{"customerId"},
+			},
+		},
+		{
+			Name:        "get_property",
+			Description: "Get detailed property information by customer and property ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID",
+					},
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Property ID",
+					},
+				},
+				"required": []any{"customerId", "id"},
+			},
+		},
+		{
+			Name:        "get_property_tags",
+			Description: "Get available property tags. Useful for filtering or categorizing properties.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"search": map[string]any{
+						"type":        "string",
+						"description": "Search text to filter tags",
+					},
+				},
+			},
+		},
+
+		// --- Invoices & Billing (read) ---
+
+		{
+			Name:        "list_customer_invoices",
+			Description: "List invoices for a specific customer.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+				},
+				"required": []any{"customerId"},
+			},
+		},
+		{
+			Name:        "list_billing_projects",
+			Description: "List projects with billing information, optionally filtered by date range.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"startDate": map[string]any{
+						"type":        "string",
+						"description": "Start date filter (ISO 8601 format)",
+					},
+					"endDate": map[string]any{
+						"type":        "string",
+						"description": "End date filter (ISO 8601 format)",
+					},
+				},
+			},
+		},
+
+		// --- Budgets (read) ---
+
+		{
+			Name:        "list_budgets",
+			Description: "List all budgets.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_budgets_by_year",
+			Description: "Get budgets for a specific year.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"year": map[string]any{
+						"type":        "integer",
+						"description": "Budget year (required)",
+					},
+				},
+				"required": []any{"year"},
+			},
+		},
+		{
+			Name:        "list_budget_years",
+			Description: "List available budget years.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"includeNext": map[string]any{
+						"type":        "boolean",
+						"description": "Include next year in results",
+					},
+					"includeMissing": map[string]any{
+						"type":        "boolean",
+						"description": "Include years with missing budgets",
+					},
+				},
+			},
+		},
+
+		// --- Cost Codes & Divisions (read) ---
+
+		{
+			Name:        "list_cost_codes",
+			Description: "List all cost codes.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "list_divisions",
+			Description: "List all divisions.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "list_division_groups",
+			Description: "List division groups, optionally filtered to only schedulable groups.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"onlySchedulable": map[string]any{
+						"type":        "boolean",
+						"description": "Only return schedulable division groups",
+					},
+				},
+			},
+		},
+
+		// --- User Filters (read) ---
+
+		{
+			Name:        "list_crew",
+			Description: "List crew members.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "list_foremen",
+			Description: "List foremen.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "list_sales_people",
+			Description: "List sales people.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "list_schedulers",
+			Description: "List schedulers.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+
+		// --- Sales Leads (read) ---
+
+		{
+			Name:        "list_sales_leads",
+			Description: "List all sales leads.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+
 		// --- Write tools ---
 
 		{
@@ -590,6 +842,294 @@ func AllTools() []MCPTool {
 					},
 				},
 				"required": []any{"id"},
+			},
+		},
+
+		// --- Estimates (write) ---
+
+		{
+			Name:        "create_estimate",
+			Description: "Create a new estimate for a customer. Uses the same fields as create_project. Estimates are projects with type=1.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+					"propertyId": map[string]any{
+						"type":        "integer",
+						"description": "Property ID",
+					},
+					"company": map[string]any{
+						"type":        "string",
+						"description": "Company name for the estimate",
+					},
+					"firstName": map[string]any{
+						"type":        "string",
+						"description": "Contact first name",
+					},
+					"lastName": map[string]any{
+						"type":        "string",
+						"description": "Contact last name",
+					},
+					"address1": map[string]any{
+						"type":        "string",
+						"description": "Estimate address",
+					},
+					"city": map[string]any{
+						"type":        "string",
+						"description": "City",
+					},
+					"state": map[string]any{
+						"type":        "string",
+						"description": "State/province code",
+					},
+					"zip": map[string]any{
+						"type":        "string",
+						"description": "ZIP/postal code",
+					},
+					"nickname": map[string]any{
+						"type":        "string",
+						"description": "Estimate nickname",
+					},
+					"phoneNumber": map[string]any{
+						"type":        "string",
+						"description": "Contact phone number",
+					},
+					"email": map[string]any{
+						"type":        "string",
+						"description": "Contact email",
+					},
+				},
+				"required": []any{"customerId"},
+			},
+		},
+		{
+			Name:        "delete_estimate",
+			Description: "Delete an estimate by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Estimate ID to delete",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+		{
+			Name:        "restore_estimate",
+			Description: "Restore a previously deleted estimate by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Estimate ID to restore",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Vendors (write) ---
+
+		{
+			Name:        "create_update_vendor",
+			Description: "Create or update a vendor. Set id to 0 (or omit) to create a new vendor, or provide an existing id to update.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Vendor ID (0 or omit to create new)",
+					},
+					"name": map[string]any{
+						"type":        "string",
+						"description": "Vendor name (required)",
+					},
+					"contactName": map[string]any{
+						"type":        "string",
+						"description": "Contact person name",
+					},
+					"phone": map[string]any{
+						"type":        "string",
+						"description": "Phone number",
+					},
+					"email": map[string]any{
+						"type":        "string",
+						"description": "Email address",
+					},
+					"address1": map[string]any{
+						"type":        "string",
+						"description": "Street address line 1",
+					},
+					"address2": map[string]any{
+						"type":        "string",
+						"description": "Street address line 2",
+					},
+					"city": map[string]any{
+						"type":        "string",
+						"description": "City",
+					},
+					"state": map[string]any{
+						"type":        "string",
+						"description": "State/province code",
+					},
+					"zip": map[string]any{
+						"type":        "string",
+						"description": "ZIP/postal code",
+					},
+					"website": map[string]any{
+						"type":        "string",
+						"description": "Website URL",
+					},
+					"notes": map[string]any{
+						"type":        "string",
+						"description": "Notes about the vendor",
+					},
+					"isActive": map[string]any{
+						"type":        "boolean",
+						"description": "Whether the vendor is active",
+					},
+				},
+				"required": []any{"name"},
+			},
+		},
+		{
+			Name:        "delete_vendor",
+			Description: "Delete a vendor by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Vendor ID to delete",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Properties (write) ---
+
+		{
+			Name:        "create_update_property",
+			Description: "Create or update a customer property. Set id to 0 (or omit) to create a new property, or provide an existing id to update.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Property ID (0 or omit to create new)",
+					},
+					"name": map[string]any{
+						"type":        "string",
+						"description": "Property name",
+					},
+					"address1": map[string]any{
+						"type":        "string",
+						"description": "Street address line 1",
+					},
+					"address2": map[string]any{
+						"type":        "string",
+						"description": "Street address line 2",
+					},
+					"city": map[string]any{
+						"type":        "string",
+						"description": "City",
+					},
+					"state": map[string]any{
+						"type":        "string",
+						"description": "State/province code",
+					},
+					"zip": map[string]any{
+						"type":        "string",
+						"description": "ZIP/postal code",
+					},
+					"tags": map[string]any{
+						"type":        "string",
+						"description": "Comma-separated tags",
+					},
+					"notes": map[string]any{
+						"type":        "string",
+						"description": "Notes about the property",
+					},
+					"isActive": map[string]any{
+						"type":        "boolean",
+						"description": "Whether the property is active",
+					},
+				},
+				"required": []any{"customerId"},
+			},
+		},
+		{
+			Name:        "delete_property",
+			Description: "Delete a customer property by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID",
+					},
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Property ID to delete",
+					},
+				},
+				"required": []any{"customerId", "id"},
+			},
+		},
+
+		// --- Consultations (write) ---
+
+		{
+			Name:        "create_update_consultation",
+			Description: "Create or update a consultation. Set id to 0 (or omit) to create new, or provide an existing id to update.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Consultation ID (0 or omit to create new)",
+					},
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+					"propertyId": map[string]any{
+						"type":        "integer",
+						"description": "Property ID",
+					},
+					"assignedToEmail": map[string]any{
+						"type":        "string",
+						"description": "Email of the user assigned to the consultation",
+					},
+					"date": map[string]any{
+						"type":        "string",
+						"description": "Consultation date (ISO 8601 format)",
+					},
+					"time": map[string]any{
+						"type":        "string",
+						"description": "Consultation time",
+					},
+					"notes": map[string]any{
+						"type":        "string",
+						"description": "Consultation notes",
+					},
+					"status": map[string]any{
+						"type":        "string",
+						"description": "Consultation status",
+					},
+				},
+				"required": []any{"customerId"},
 			},
 		},
 	}
