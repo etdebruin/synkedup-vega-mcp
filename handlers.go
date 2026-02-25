@@ -37,9 +37,12 @@ var ToolHandlers = map[string]ToolHandler{
 	"list_customer_invoices": handleListCustomerInvoices,
 	"list_billing_projects":  handleListBillingProjects,
 	// Budgets (read)
-	"list_budgets":      handleListBudgets,
+	"list_budgets":       handleListBudgets,
 	"get_budgets_by_year": handleGetBudgetsByYear,
-	"list_budget_years": handleListBudgetYears,
+	"list_budget_years":  handleListBudgetYears,
+	// Budget Worksheets (read)
+	"list_budget_worksheets": handleListBudgetWorksheets,
+	"get_budget_worksheet":   handleGetBudgetWorksheet,
 	// Cost Codes & Divisions (read)
 	"list_cost_codes":      handleListCostCodes,
 	"list_divisions":       handleListDivisions,
@@ -71,6 +74,11 @@ var ToolHandlers = map[string]ToolHandler{
 	// Properties (write)
 	"create_update_property": handleCreateUpdateProperty,
 	"delete_property":        handleDeleteProperty,
+	// Budget Worksheets (write)
+	"create_update_budget_worksheet": handleCreateUpdateBudgetWorksheet,
+	"copy_budget_worksheet":          handleCopyBudgetWorksheet,
+	"delete_budget_worksheet":        handleDeleteBudgetWorksheet,
+	"apply_budget_worksheet":         handleApplyBudgetWorksheet,
 	// Consultations (write)
 	"create_update_consultation": handleCreateUpdateConsultation,
 }
@@ -1076,6 +1084,107 @@ func handleDeleteProperty(client *APIClient, args map[string]any) (string, error
 		return "", err
 	}
 	return fmt.Sprintf("Property %d deleted", id), nil
+}
+
+// --- Budget Worksheets (read) ---
+
+func handleListBudgetWorksheets(client *APIClient, args map[string]any) (string, error) {
+	body, err := client.Get("/api/web/budgets/worksheets", nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+func handleGetBudgetWorksheet(client *APIClient, args map[string]any) (string, error) {
+	id, ok := stringArg(args, "id")
+	if !ok || id == "" {
+		return "", fmt.Errorf("missing required parameter: id")
+	}
+	body, err := client.Get(fmt.Sprintf("/api/web/budgets/worksheets/%s", id), nil)
+	if err != nil {
+		return "", err
+	}
+	return string(body), nil
+}
+
+// --- Budget Worksheets (write) ---
+
+func handleCreateUpdateBudgetWorksheet(client *APIClient, args map[string]any) (string, error) {
+	title, ok := stringArg(args, "title")
+	if !ok || title == "" {
+		return "", fmt.Errorf("title is required")
+	}
+
+	body := map[string]any{
+		"title": title,
+	}
+
+	if v, ok := stringArg(args, "budgetWorksheetId"); ok {
+		body["budgetWorksheetId"] = v
+	}
+	if v, ok := args["data"]; ok {
+		body["data"] = v
+	}
+
+	resp, err := client.Post("/api/web/budgets/worksheets", body)
+	if err != nil {
+		return "", err
+	}
+	return string(resp), nil
+}
+
+func handleCopyBudgetWorksheet(client *APIClient, args map[string]any) (string, error) {
+	id, ok := stringArg(args, "id")
+	if !ok || id == "" {
+		return "", fmt.Errorf("missing required parameter: id")
+	}
+	title, ok := stringArg(args, "title")
+	if !ok || title == "" {
+		return "", fmt.Errorf("title is required")
+	}
+
+	body := map[string]any{
+		"title": title,
+	}
+
+	resp, err := client.Post(fmt.Sprintf("/api/web/budgets/worksheets/%s/copy", id), body)
+	if err != nil {
+		return "", err
+	}
+	return string(resp), nil
+}
+
+func handleDeleteBudgetWorksheet(client *APIClient, args map[string]any) (string, error) {
+	id, ok := stringArg(args, "id")
+	if !ok || id == "" {
+		return "", fmt.Errorf("missing required parameter: id")
+	}
+	_, err := client.Delete(fmt.Sprintf("/api/web/budgets/worksheets/%s", id))
+	if err != nil {
+		return "", err
+	}
+	return fmt.Sprintf("Budget worksheet %s deleted", id), nil
+}
+
+func handleApplyBudgetWorksheet(client *APIClient, args map[string]any) (string, error) {
+	id, ok := stringArg(args, "id")
+	if !ok || id == "" {
+		return "", fmt.Errorf("missing required parameter: id")
+	}
+	year, ok := intArg(args, "year")
+	if !ok {
+		return "", fmt.Errorf("missing required parameter: year")
+	}
+
+	resp, err := client.Post(fmt.Sprintf("/api/web/budgets/worksheet/%s/apply/%d", id, year), nil)
+	if err != nil {
+		return "", err
+	}
+	if len(resp) == 0 {
+		return fmt.Sprintf("Budget worksheet %s applied to year %d", id, year), nil
+	}
+	return string(resp), nil
 }
 
 // --- Consultations (write) ---

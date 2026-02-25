@@ -381,6 +381,31 @@ func AllTools() []MCPTool {
 			},
 		},
 
+		// --- Budget Worksheets (read) ---
+
+		{
+			Name:        "list_budget_worksheets",
+			Description: "List all budget worksheets. Returns worksheet summaries including ID, title, applied status, and timestamps.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_budget_worksheet",
+			Description: "Get a budget worksheet by ID. Returns full worksheet details including data.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "string",
+						"description": "Budget worksheet ID (GUID)",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
 		// --- Cost Codes & Divisions (read) ---
 
 		{
@@ -1085,6 +1110,81 @@ func AllTools() []MCPTool {
 					},
 				},
 				"required": []any{"customerId", "id"},
+			},
+		},
+
+		// --- Budget Worksheets (write) ---
+
+		{
+			Name:        "create_update_budget_worksheet",
+			Description: "Create or update a budget worksheet. Omit budgetWorksheetId to create a new worksheet, or provide an existing ID to update.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"budgetWorksheetId": map[string]any{
+						"type":        "string",
+						"description": "Worksheet ID (GUID, omit to create new)",
+					},
+					"title": map[string]any{
+						"type":        "string",
+						"description": "Worksheet title (required)",
+					},
+					"data": map[string]any{
+						"type":        "object",
+						"description": "Worksheet data (opaque JSON object)",
+					},
+				},
+				"required": []any{"title"},
+			},
+		},
+		{
+			Name:        "copy_budget_worksheet",
+			Description: "Copy a budget worksheet to a new worksheet with the given title.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "string",
+						"description": "Worksheet ID to copy (GUID)",
+					},
+					"title": map[string]any{
+						"type":        "string",
+						"description": "Title for the new worksheet copy",
+					},
+				},
+				"required": []any{"id", "title"},
+			},
+		},
+		{
+			Name:        "delete_budget_worksheet",
+			Description: "Delete a budget worksheet by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "string",
+						"description": "Worksheet ID to delete (GUID)",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+		{
+			Name:        "apply_budget_worksheet",
+			Description: "Apply a budget worksheet to a specific year.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "string",
+						"description": "Worksheet ID to apply (GUID)",
+					},
+					"year": map[string]any{
+						"type":        "integer",
+						"description": "Year to apply the worksheet to",
+					},
+				},
+				"required": []any{"id", "year"},
 			},
 		},
 
