@@ -75,7 +75,7 @@ func (s *Server) handleInitialize(params json.RawMessage) *InitializeResult {
 		ProtocolVersion: ProtocolVersion,
 		ServerInfo: ServerInfo{
 			Name:    "synkedup-mcp",
-			Version: "1.0.0",
+			Version: Version,
 		},
 		Capabilities: Capabilities{
 			Tools: &ToolsCapability{},
