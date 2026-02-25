@@ -62,6 +62,27 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 | `get_item` | Get detailed catalog item info by ID |
 | `list_users` | List all users in the organization |
 | `list_active_users` | List active users only |
+| `list_vendors` | List all vendors with search and pagination |
+| `list_active_vendors` | List only active vendors |
+| `get_vendor` | Get detailed vendor info by ID |
+| `list_properties` | List properties for a customer |
+| `get_property` | Get detailed property info by customer and property ID |
+| `get_property_tags` | Get available property tags |
+| `list_customer_invoices` | List invoices for a customer |
+| `list_billing_projects` | List projects with billing info |
+| `list_budgets` | List all budgets |
+| `get_budgets_by_year` | Get budgets for a specific year |
+| `list_budget_years` | List available budget years |
+| `list_budget_worksheets` | List all budget worksheets |
+| `get_budget_worksheet` | Get a budget worksheet by ID |
+| `list_cost_codes` | List all cost codes |
+| `list_divisions` | List all divisions |
+| `list_division_groups` | List division groups |
+| `list_crew` | List crew members |
+| `list_foremen` | List foremen |
+| `list_sales_people` | List sales people |
+| `list_schedulers` | List schedulers |
+| `list_sales_leads` | List all sales leads |
 
 ### Write
 
@@ -76,6 +97,18 @@ Add to your Claude Desktop config (`~/Library/Application Support/Claude/claude_
 | `delete_calendar_event` | Delete a calendar event |
 | `create_update_item` | Create or update a catalog item |
 | `delete_item` | Delete a catalog item |
+| `create_estimate` | Create a new estimate for a customer |
+| `delete_estimate` | Delete an estimate |
+| `restore_estimate` | Restore a deleted estimate |
+| `create_update_vendor` | Create or update a vendor |
+| `delete_vendor` | Delete a vendor |
+| `create_update_property` | Create or update a customer property |
+| `delete_property` | Delete a customer property |
+| `create_update_budget_worksheet` | Create or update a budget worksheet |
+| `copy_budget_worksheet` | Copy a budget worksheet |
+| `delete_budget_worksheet` | Delete a budget worksheet |
+| `apply_budget_worksheet` | Apply a budget worksheet to a year |
+| `create_update_consultation` | Create or update a consultation |
 
 ## Testing
 
