@@ -34,15 +34,32 @@ func main() {
 	scanner := bufio.NewScanner(os.Stdin)
 	scanner.Buffer(make([]byte, 1024*1024), 10*1024*1024)
 
+	var debugLog *os.File
+	if debugFile := os.Getenv("SYNKEDUP_MCP_DEBUG"); debugFile != "" {
+		var err error
+		debugLog, err = os.OpenFile(debugFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+		if err != nil {
+			fmt.Fprintf(os.Stderr, "synkedup-mcp: failed to open debug log: %v\n", err)
+		}
+	}
+
 	for scanner.Scan() {
 		line := scanner.Bytes()
 		if len(line) == 0 {
 			continue
 		}
 
+		if debugLog != nil {
+			fmt.Fprintf(debugLog, "RECV: %s\n", line)
+		}
+
 		resp := server.HandleMessage(line)
 		if resp == nil {
 			continue // Notification, no response needed
+		}
+
+		if debugLog != nil {
+			fmt.Fprintf(debugLog, "SEND: %s\n", resp)
 		}
 
 		fmt.Fprintf(os.Stdout, "%s\n", resp)
