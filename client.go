@@ -102,6 +102,44 @@ func (c *APIClient) Post(path string, payload any) ([]byte, error) {
 	return body, nil
 }
 
+// Put performs an authenticated PUT request with a JSON body and returns the raw response body.
+func (c *APIClient) Put(path string, payload any) ([]byte, error) {
+	token, err := c.auth.Token()
+	if err != nil {
+		return nil, fmt.Errorf("get token: %w", err)
+	}
+
+	jsonBody, err := json.Marshal(payload)
+	if err != nil {
+		return nil, fmt.Errorf("marshal body: %w", err)
+	}
+
+	req, err := http.NewRequest("PUT", c.baseURL+path, bytes.NewReader(jsonBody))
+	if err != nil {
+		return nil, fmt.Errorf("create request: %w", err)
+	}
+	req.Header.Set("Authorization", "Bearer "+token)
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("Accept", "application/json")
+
+	resp, err := c.http.Do(req)
+	if err != nil {
+		return nil, fmt.Errorf("request failed: %w", err)
+	}
+	defer resp.Body.Close()
+
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("read response: %w", err)
+	}
+
+	if resp.StatusCode < 200 || resp.StatusCode >= 300 {
+		return nil, fmt.Errorf("API returned status %d: %s", resp.StatusCode, string(body))
+	}
+
+	return body, nil
+}
+
 // Delete performs an authenticated DELETE request and returns the raw response body.
 func (c *APIClient) Delete(path string) ([]byte, error) {
 	token, err := c.auth.Token()

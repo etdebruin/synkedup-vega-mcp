@@ -484,6 +484,495 @@ func AllTools() []MCPTool {
 			},
 		},
 
+		// --- Account & Tenant (read) ---
+
+		{
+			Name:        "get_account",
+			Description: "Get the current authenticated user's profile including display name, email, avatar, and role.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_my_tenant",
+			Description: "Get the current user's tenant/organization details including settings, subscription, and configuration.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+
+		// --- Time Tracking (read) ---
+
+		{
+			Name:        "list_timecards",
+			Description: "List timecards with optional date range and pagination. Returns timecard summaries including crew, hours, and project info.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"start": map[string]any{
+						"type":        "string",
+						"description": "Start date filter (ISO 8601 format)",
+					},
+					"end": map[string]any{
+						"type":        "string",
+						"description": "End date filter (ISO 8601 format)",
+					},
+					"page": map[string]any{
+						"type":        "integer",
+						"description": "Page number (default: 1)",
+					},
+					"limit": map[string]any{
+						"type":        "integer",
+						"description": "Results per page (default: 25)",
+					},
+				},
+			},
+		},
+		{
+			Name:        "get_timecard",
+			Description: "Get detailed timecard information by ID including time entries, crew members, and hours breakdown.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Timecard ID",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+		{
+			Name:        "get_timesheet",
+			Description: "Get detailed timesheet information by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Timesheet ID",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+		{
+			Name:        "list_timesheet_filters",
+			Description: "Get available filters for timesheet queries (crew members, projects, date ranges, etc.).",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+
+		// --- Templates (read) ---
+
+		{
+			Name:        "list_templates",
+			Description: "List all active job templates. Templates are reusable project configurations.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_template",
+			Description: "Get detailed template information by ID including work areas and items.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Template ID",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Visits (read) ---
+
+		{
+			Name:        "list_visits",
+			Description: "List visits (scheduled site work) with optional date range and project filter.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"start": map[string]any{
+						"type":        "string",
+						"description": "Start date filter (ISO 8601 format)",
+					},
+					"end": map[string]any{
+						"type":        "string",
+						"description": "End date filter (ISO 8601 format)",
+					},
+					"projectId": map[string]any{
+						"type":        "integer",
+						"description": "Filter by project ID",
+					},
+				},
+			},
+		},
+
+		// --- Consultations (read) ---
+
+		{
+			Name:        "list_consultations",
+			Description: "List consultations with optional date range, status filter, and pagination. Uses dynamic query.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"start": map[string]any{
+						"type":        "string",
+						"description": "Start date filter (ISO 8601 format)",
+					},
+					"end": map[string]any{
+						"type":        "string",
+						"description": "End date filter (ISO 8601 format)",
+					},
+					"status": map[string]any{
+						"type":        "string",
+						"description": "Filter by consultation status",
+					},
+					"page": map[string]any{
+						"type":        "integer",
+						"description": "Page number (default: 1)",
+					},
+					"limit": map[string]any{
+						"type":        "integer",
+						"description": "Results per page (default: 25)",
+					},
+				},
+			},
+		},
+
+		// --- Proposals (read) ---
+
+		{
+			Name:        "list_proposals",
+			Description: "List proposals for a specific job/project. Returns proposal summaries including status, amounts, and dates.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"jobId": map[string]any{
+						"type":        "integer",
+						"description": "Job/project ID (required)",
+					},
+				},
+				"required": []any{"jobId"},
+			},
+		},
+
+		// --- Attachments (read) ---
+
+		{
+			Name:        "list_customer_attachment_folders",
+			Description: "List attachment folders for a customer.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+				},
+				"required": []any{"customerId"},
+			},
+		},
+		{
+			Name:        "list_customer_attachments",
+			Description: "List attachments in a specific folder for a customer.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+					"folder": map[string]any{
+						"type":        "string",
+						"description": "Folder name (required). Use list_customer_attachment_folders to get available folders.",
+					},
+				},
+				"required": []any{"customerId", "folder"},
+			},
+		},
+		{
+			Name:        "list_property_attachment_folders",
+			Description: "List attachment folders for a property.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"propertyId": map[string]any{
+						"type":        "integer",
+						"description": "Property ID (required)",
+					},
+				},
+				"required": []any{"propertyId"},
+			},
+		},
+		{
+			Name:        "list_property_attachments",
+			Description: "List attachments in a specific folder for a property.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"propertyId": map[string]any{
+						"type":        "integer",
+						"description": "Property ID (required)",
+					},
+					"folder": map[string]any{
+						"type":        "string",
+						"description": "Folder name (required). Use list_property_attachment_folders to get available folders.",
+					},
+				},
+				"required": []any{"propertyId", "folder"},
+			},
+		},
+		{
+			Name:        "list_job_attachments",
+			Description: "List all attachments for a job/project.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"jobId": map[string]any{
+						"type":        "integer",
+						"description": "Job/project ID (required)",
+					},
+				},
+				"required": []any{"jobId"},
+			},
+		},
+		{
+			Name:        "get_attachment_tags",
+			Description: "Get available attachment tags for categorizing files.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+
+		// --- Item metadata (read) ---
+
+		{
+			Name:        "list_item_categories",
+			Description: "List all item categories for organizing catalog items.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "list_item_tags",
+			Description: "List all item tags for filtering catalog items.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_item_projects",
+			Description: "Get all projects that use a specific catalog item.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"itemId": map[string]any{
+						"type":        "integer",
+						"description": "Catalog item ID (required)",
+					},
+				},
+				"required": []any{"itemId"},
+			},
+		},
+
+		// --- Deleted records (read) ---
+
+		{
+			Name:        "list_deleted_customers",
+			Description: "List deleted customers that can potentially be restored.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "list_deleted_jobs",
+			Description: "List deleted jobs/projects that can potentially be restored.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "list_deleted_templates",
+			Description: "List deleted templates that can potentially be restored.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+
+		// --- Misc read ---
+
+		{
+			Name:        "list_canned_responses",
+			Description: "List all canned responses (pre-written text snippets for common communications).",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "list_email_templates",
+			Description: "List all email templates available for sending communications.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_sales_progress",
+			Description: "Get the sales progress dashboard data including metrics, targets, and performance.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_customer_emails",
+			Description: "Get all email addresses associated with a customer.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+				},
+				"required": []any{"customerId"},
+			},
+		},
+
+		// --- Scheduling (read) ---
+
+		{
+			Name:        "list_scheduling_events",
+			Description: "List scheduling events from the web scheduling view with optional date filters.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"start": map[string]any{
+						"type":        "string",
+						"description": "Start date filter (ISO 8601 format)",
+					},
+					"end": map[string]any{
+						"type":        "string",
+						"description": "End date filter (ISO 8601 format)",
+					},
+					"date": map[string]any{
+						"type":        "string",
+						"description": "Specific date filter (ISO 8601 format)",
+					},
+				},
+			},
+		},
+		{
+			Name:        "get_scheduling_event_detail",
+			Description: "Get detailed information about a specific scheduling event by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Scheduling event ID",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Routing (read) ---
+
+		{
+			Name:        "list_routes",
+			Description: "List all service routes.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_route",
+			Description: "Get detailed route information by ID including stops and jobs.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"routeId": map[string]any{
+						"type":        "integer",
+						"description": "Route ID (required)",
+					},
+				},
+				"required": []any{"routeId"},
+			},
+		},
+		{
+			Name:        "list_route_schedules",
+			Description: "List all route schedules.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+
+		// --- Jobs web (read) ---
+
+		{
+			Name:        "search_jobs",
+			Description: "Search jobs/projects with text search, status filter, and pagination. More flexible than list_projects.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"search": map[string]any{
+						"type":        "string",
+						"description": "Search text to filter jobs",
+					},
+					"status": map[string]any{
+						"type":        "string",
+						"description": "Filter by job status",
+					},
+					"page": map[string]any{
+						"type":        "integer",
+						"description": "Page number (default: 1)",
+					},
+					"limit": map[string]any{
+						"type":        "integer",
+						"description": "Results per page (default: 25)",
+					},
+				},
+			},
+		},
+
+		// --- Invoicing (read) ---
+
+		{
+			Name:        "list_tax_rates",
+			Description: "List all configured tax rates for invoicing.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+		{
+			Name:        "get_invoicing_settings",
+			Description: "Get the current invoicing configuration including system settings, line item grouping, and general settings.",
+			InputSchema: map[string]any{
+				"type":       "object",
+				"properties": map[string]any{},
+			},
+		},
+
 		// --- Write tools ---
 
 		{
@@ -1230,6 +1719,345 @@ func AllTools() []MCPTool {
 					},
 				},
 				"required": []any{"customerId"},
+			},
+		},
+
+		// --- Tickets (write) ---
+
+		{
+			Name:        "create_ticket",
+			Description: "Create a new service ticket for a customer. Service tickets are for reactive/unplanned work.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+					"propertyId": map[string]any{
+						"type":        "integer",
+						"description": "Property ID",
+					},
+					"company": map[string]any{
+						"type":        "string",
+						"description": "Company name",
+					},
+					"firstName": map[string]any{
+						"type":        "string",
+						"description": "Contact first name",
+					},
+					"lastName": map[string]any{
+						"type":        "string",
+						"description": "Contact last name",
+					},
+					"address1": map[string]any{
+						"type":        "string",
+						"description": "Address",
+					},
+					"city": map[string]any{
+						"type":        "string",
+						"description": "City",
+					},
+					"state": map[string]any{
+						"type":        "string",
+						"description": "State/province code",
+					},
+					"zip": map[string]any{
+						"type":        "string",
+						"description": "ZIP/postal code",
+					},
+					"nickname": map[string]any{
+						"type":        "string",
+						"description": "Ticket nickname",
+					},
+					"phoneNumber": map[string]any{
+						"type":        "string",
+						"description": "Contact phone number",
+					},
+					"email": map[string]any{
+						"type":        "string",
+						"description": "Contact email",
+					},
+				},
+				"required": []any{"customerId"},
+			},
+		},
+		{
+			Name:        "delete_ticket",
+			Description: "Delete a service ticket by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Ticket ID to delete",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+		{
+			Name:        "restore_ticket",
+			Description: "Restore a previously deleted service ticket by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Ticket ID to restore",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Maintenance (write) ---
+
+		{
+			Name:        "create_maintenance",
+			Description: "Create a new maintenance item for a customer. Maintenance items are for recurring/planned upkeep work.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"customerId": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID (required)",
+					},
+					"propertyId": map[string]any{
+						"type":        "integer",
+						"description": "Property ID",
+					},
+					"company": map[string]any{
+						"type":        "string",
+						"description": "Company name",
+					},
+					"firstName": map[string]any{
+						"type":        "string",
+						"description": "Contact first name",
+					},
+					"lastName": map[string]any{
+						"type":        "string",
+						"description": "Contact last name",
+					},
+					"address1": map[string]any{
+						"type":        "string",
+						"description": "Address",
+					},
+					"city": map[string]any{
+						"type":        "string",
+						"description": "City",
+					},
+					"state": map[string]any{
+						"type":        "string",
+						"description": "State/province code",
+					},
+					"zip": map[string]any{
+						"type":        "string",
+						"description": "ZIP/postal code",
+					},
+					"nickname": map[string]any{
+						"type":        "string",
+						"description": "Maintenance item nickname",
+					},
+					"phoneNumber": map[string]any{
+						"type":        "string",
+						"description": "Contact phone number",
+					},
+					"email": map[string]any{
+						"type":        "string",
+						"description": "Contact email",
+					},
+				},
+				"required": []any{"customerId"},
+			},
+		},
+		{
+			Name:        "delete_maintenance",
+			Description: "Delete a maintenance item by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Maintenance item ID to delete",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+		{
+			Name:        "restore_maintenance",
+			Description: "Restore a previously deleted maintenance item by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Maintenance item ID to restore",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Restore operations (write) ---
+
+		{
+			Name:        "restore_project",
+			Description: "Restore a previously deleted project by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Project ID to restore",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+		{
+			Name:        "restore_customer",
+			Description: "Restore a previously deleted customer by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Customer ID to restore",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Templates (write) ---
+
+		{
+			Name:        "delete_template",
+			Description: "Delete a job template by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Template ID to delete",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+		{
+			Name:        "restore_template",
+			Description: "Restore a previously deleted job template by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Template ID to restore",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Visits (write) ---
+
+		{
+			Name:        "create_update_visit",
+			Description: "Create or update a visit (scheduled site work). Set id to 0 or omit to create new.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Visit ID (0 or omit to create new)",
+					},
+					"projectId": map[string]any{
+						"type":        "integer",
+						"description": "Associated project ID",
+					},
+					"calendarEventId": map[string]any{
+						"type":        "integer",
+						"description": "Associated calendar event ID",
+					},
+					"date": map[string]any{
+						"type":        "string",
+						"description": "Visit date (ISO 8601 format)",
+					},
+					"notes": map[string]any{
+						"type":        "string",
+						"description": "Visit notes",
+					},
+					"status": map[string]any{
+						"type":        "string",
+						"description": "Visit status",
+					},
+				},
+			},
+		},
+
+		// --- Items (write) ---
+
+		{
+			Name:        "retire_item",
+			Description: "Retire a catalog item by ID. Retired items are hidden but not deleted.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Item ID to retire",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+		{
+			Name:        "restore_item",
+			Description: "Restore a previously retired catalog item by ID.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Item ID to restore",
+					},
+				},
+				"required": []any{"id"},
+			},
+		},
+
+		// --- Sales Leads (write) ---
+
+		{
+			Name:        "create_update_sales_lead",
+			Description: "Create or update a sales lead type/source. These are the categories used to track where leads come from.",
+			InputSchema: map[string]any{
+				"type": "object",
+				"properties": map[string]any{
+					"id": map[string]any{
+						"type":        "integer",
+						"description": "Sales lead ID (0 or omit to create new)",
+					},
+					"name": map[string]any{
+						"type":        "string",
+						"description": "Sales lead name",
+					},
+					"color": map[string]any{
+						"type":        "string",
+						"description": "Display color (hex)",
+					},
+					"isActive": map[string]any{
+						"type":        "boolean",
+						"description": "Whether the sales lead type is active",
+					},
+					"sortOrder": map[string]any{
+						"type":        "integer",
+						"description": "Sort order for display",
+					},
+				},
 			},
 		},
 	}
